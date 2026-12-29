@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="my" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Countdown to 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Sans+Myanmar:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Myanmar"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['Cinzel', '"Noto Sans Myanmar"', 'serif'],
+          },
+          colors: {
+            night: '#040711',
+            gold: {
+              200: '#fef08a',
+              300: '#fde68a',
+              400: '#f3c65f',
+              500: '#d4a238',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Celestial editorial night-sky styling and smooth animations */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background-color: #040711;
+      color: #f8fafc;
+    }
+
+    .sky-backdrop {
+      background:
+        radial-gradient(ellipse 90% 55% at 50% -5%, rgba(243, 198, 95, 0.16), transparent 65%),
+        radial-gradient(ellipse 65% 48% at 16% 78%, rgba(56, 189, 248, 0.11), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 88% 72%, rgba(167, 139, 250, 0.10), transparent 60%),
+        linear-gradient(180deg, #03060f 0%, #070d1f 52%, #040711 100%);
+    }
+
+    .aurora-veil {
+      position: fixed;
+      inset: -15%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        conic-gradient(from 190deg at 50% 35%, rgba(243, 198, 95, 0.08), rgba(56, 189, 248, 0.07), rgba(168, 85, 247, 0.06), rgba(243, 198, 95, 0.08));
+      filter: blur(72px);
+      animation: auroraDrift 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-2%, -1%, 0) scale(1) rotate(0deg); opacity: 0.72; }
+      50% { transform: translate3d(2%, 1.5%, 0) scale(1.05) rotate(2deg); opacity: 0.95; }
+      100% { transform: translate3d(-1%, 2%, 0) scale(1.02) rotate(-2deg); opacity: 0.78; }
+    }
+
+    .glass-unit {
+      position: relative;
+      background: linear-gradient(165deg, rgba(15, 23, 48, 0.72) 0%, rgba(7, 12, 26, 0.84) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(243, 198, 95, 0.24);
+      box-shadow:
+        0 20px 44px -16px rgba(0, 0, 0, 0.78),
+        0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+        0 1px 0 0 rgba(254, 240, 138, 0.22) inset;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 280ms ease, box-shadow 280ms ease;
+    }
+
+    .glass-unit::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 14px;
+      border: 1px solid rgba(243, 198, 95, 0.09);
+      pointer-events: none;
+    }
+
+    .glass-unit:hover {
+      transform: translateY(-2px);
+      border-color: rgba(243, 198, 95, 0.42);
+      box-shadow:
+        0 24px 50px -16px rgba(0, 0, 0, 0.85),
+        0 0 28px -8px rgba(243, 198, 95, 0.22),
+        0 1px 0 0 rgba(254, 240, 138, 0.32) inset;
+    }
+
+    .tile-tick {
+      animation: tileTick 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes tileTick {
+      0% { transform: translateY(-5px) scale(0.97); filter: brightness(1.38); }
+      100% { transform: translateY(0) scale(1); filter: brightness(1); }
+    }
+
+    .gold-glow {
+      text-shadow: 0 0 26px rgba(243, 198, 95, 0.34), 0 0 64px rgba(212, 162, 56, 0.18);
+    }
+
+    .hairline-gold {
+      background: linear-gradient(90deg, transparent, rgba(243, 198, 95, 0.55), transparent);
+    }
+
+    .light-bloom {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(254, 240, 138, 0.52), rgba(243, 198, 95, 0.16) 42%, transparent 72%);
+      transition: opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .light-bloom.active {
+      opacity: 1;
+      animation: bloomFade 2.2s ease-out forwards;
+    }
+
+    @keyframes bloomFade {
+      0% { opacity: 0.92; transform: scale(0.88); }
+      100% { opacity: 0; transform: scale(1.25); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .celebrate-enter {
+      animation: celebrateReveal 1.1s cubic-bezier(0.16, 1, 0.3, 1) both, floatSlow 5s ease-in-out 1.1s infinite;
+    }
+
+    @keyframes celebrateReveal {
+      0% { opacity: 0; transform: translateY(22px) scale(0.96); filter: blur(8px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    /* Ensure canvas fills viewport cleanly without scrollbars */
+    #ambientCanvas, #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #ambientCanvas { z-index: 1; }
+    #fireworksCanvas { z-index: 2; }
+  </style>
+</head>
+<body class="sky-backdrop min-h-screen w-full relative flex flex-col justify-between selection:bg-amber-400/30 selection:text-amber-100">
+  <!-- Subtle aurora/nebula atmosphere -->
+  <div class="aurora-veil" aria-hidden="true"></div>
+  <!-- Light-bloom curtain used exclusively on midnight unlock -->
+  <div id="lightBloom" class="light-bloom" aria-hidden="true"></div>
+
+  <!-- Subtle stars, constellation lines & bokeh canvas (always active) -->
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+  <!-- Fireworks canvas (strictly hidden/inactive until target time is reached) -->
+  <canvas id="fireworksCanvas" class="hidden" aria-hidden="true"></canvas>
+
+  <!-- Top-right minimal controls (single audio toggle + target settings modal trigger) -->
+  <header class="relative z-20 w-full flex items-center justify-between px-4 sm:px-8 pt-4 sm:pt-6">
+    <div class="hidden sm:flex items-center gap-2.5 text-[11px] tracking-[0.26em] uppercase text-amber-200/65 font-display">
+      <span class="h-1.5 w-1.5 rounded-full bg-amber-300/80 shadow-[0_0_8px_rgba(253,230,138,0.8)]"></span>
+      <span>MMT +06:30</span>
+    </div>
+
+    <div class="flex items-center gap-2.5 ml-auto">
+      <button
+        id="audioToggleBtn"
+        type="button"
+        aria-pressed="false"
+        title="Chime Sound (Muted)"
+        class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-slate-900/65 hover:bg-slate-800/85 border border-amber-400/25 text-amber-100/90 hover:text-amber-200 transition flex items-center gap-2 backdrop-blur-md shadow-lg"
+      >
+        <span id="audioIcon" aria-hidden="true">🔇</span>
+        <span id="audioLabel" class="hidden sm:inline">Muted</span>
+      </button>
+
+      <button
+        id="settingsBtn"
+        type="button"
+        aria-label="Target Settings"
+        class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-slate-900/65 hover:bg-slate-800/85 border border-white/15 text-slate-200 hover:text-white transition flex items-center gap-2 backdrop-blur-md shadow-lg"
+      >
+        <span aria-hidden="true">⚙</span>
+        <span class="hidden sm:inline">Target</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Center Stage -->
+  <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-6 text-center py-6">
+    <!-- LOCKED STATE: Strictly countdown timer & subtle midnight progress arc -->
+    <section id="countdownState" class="w-full max-w-4xl flex flex-col items-center">
+      <div class="flex items-center gap-3 mb-5 sm:mb-7">
+        <span class="h-px w-10 sm:w-16 hairline-gold"></span>
+        <span class="font-display text-[11px] sm:text-xs tracking-[0.32em] uppercase text-amber-200/80">
+          Threshold of 2027
+        </span>
+        <span class="h-px w-10 sm:w-16 hairline-gold"></span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-5 w-full max-w-3xl">
+        <div class="glass-unit rounded-2xl py-6 sm:py-9 px-3 sm:px-5 flex flex-col items-center justify-center">
+          <span id="daysVal" class="font-display text-4xl sm:text-6xl md:text-7xl font-semibold tracking-tight text-amber-300 gold-glow tabular-nums">00</span>
+          <span class="mt-2.5 text-[11px] sm:text-xs tracking-[0.18em] uppercase text-slate-300/80">ရက် · Days</span>
+        </div>
+
+        <div class="glass-unit rounded-2xl py-6 sm:py-9 px-3 sm:px-5 flex flex-col items-center justify-center">
+          <span id="hoursVal" class="font-display text-4xl sm:text-6xl md:text-7xl font-semibold tracking-tight text-amber-200 gold-glow tabular-nums">00</span>
+          <span class="mt-2.5 text-[11px] sm:text-xs tracking-[0.18em] uppercase text-slate-300/80">နာရီ · Hours</span>
+        </div>
+
+        <div class="glass-unit rounded-2xl py-6 sm:py-9 px-3 sm:px-5 flex flex-col items-center justify-center">
+          <span id="minutesVal" class="font-display text-4xl sm:text-6xl md:text-7xl font-semibold tracking-tight text-amber-100 gold-glow tabular-nums">00</span>
+          <span class="mt-2.5 text-[11px] sm:text-xs tracking-[0.18em] uppercase text-slate-300/80">မိနစ် · Minutes</span>
+        </div>
+
+        <div class="glass-unit rounded-2xl py-6 sm:py-9 px-3 sm:px-5 flex flex-col items-center justify-center">
+          <span id="secondsVal" class="font-display text-4xl sm:text-6xl md:text-7xl font-semibold tracking-tight text-amber-300 gold-glow tabular-nums">00</span>
+          <span class="mt-2.5 text-[11px] sm:text-xs tracking-[0.18em] uppercase text-slate-300/80">စက္ကန့် · Seconds</span>
+        </div>
+      </div>
+
+      <!-- Subtle midnight proximity arc (24-hour cycle indicator) -->
+      <div class="mt-8 sm:mt-10 flex items-center gap-3.5 px-4 py-2 rounded-full bg-slate-950/55 border border-amber-400/15 backdrop-blur-md">
+        <svg class="w-6 h-6 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2.5" />
+          <circle
+            id="midnightArc"
+            cx="18"
+            cy="18"
+            r="14"
+            fill="none"
+            stroke="#f3c65f"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-dasharray="87.96"
+            stroke-dashoffset="87.96"
+          />
+        </svg>
+        <span id="arcCaption" class="text-[11px] sm:text-xs tracking-wider text-slate-300/80 tabular-nums">
+          24h Cycle · 0%
+        </span>
+      </div>
+    </section>
+
+    <!-- UNLOCKED STATE: Strictly hidden until target timestamp is reached -->
+    <section id="celebrationState" class="hidden w-full max-w-3xl flex-col items-center celebrate-enter">
+      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-200 text-xs sm:text-sm mb-6 tracking-[0.2em] font-display">
+        <span>✦</span>
+        <span>MMXXVII · MMT +06:30</span>
+        <span>✦</span>
+      </div>
+
+      <h1 id="celebrationTitle" class="font-display text-4xl sm:text-6xl md:text-7xl font-bold tracking-wide text-amber-300 gold-glow">
+        Happy New Year
+      </h1>
+      <p id="celebrationMyText" class="mt-4 text-xl sm:text-3xl font-medium text-amber-100/95">
+        နှစ်သစ်မှာ ပျော်ရွှင်ချမ်းမြေ့ပါစေ
+      </p>
+      <p id="celebrationEnText" class="mt-3 text-sm sm:text-base text-slate-200/90 max-w-xl leading-relaxed">
+        Wishing you peace, health, and bright new beginnings in 2027.
+      </p>
+      <p id="celebrationNoteText" class="mt-4 px-5 py-2.5 rounded-2xl bg-slate-950/55 border border-amber-300/20 text-xs sm:text-sm text-amber-200/85 max-w-lg backdrop-blur-md">
+        May every hour ahead bring quiet grace, courage, and warmth.
+      </p>
+      <span class="mt-5 text-[11px] tracking-[0.22em] uppercase text-amber-200/60">
+        Click anywhere in the sky to launch fireworks
+      </span>
+    </section>
+  </main>
+
+  <!-- Subtle Footer with target info only -->
+  <footer class="relative z-10 w-full py-4 px-6 text-center text-[11px] sm:text-xs text-slate-400/75 tracking-wide">
+    <span id="targetDisplay">Target: 2027-01-01 00:00:00 (MMT +06:30)</span>
+  </footer>
+
+  <!-- Settings Modal for Target Date/Time & Celebration Copy -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="w-full max-w-md rounded-2xl bg-slate-950/95 border border-amber-400/30 p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="modalTitle" class="font-display text-base sm:text-lg font-semibold text-amber-200 tracking-wide">Countdown Target</h2>
+        <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-white px-2 py-1 rounded-lg">✕</button>
+      </div>
+
+      <label for="targetInput" class="block text-xs text-slate-300 mb-2">
+        Select target date &amp; time (Local / MMT +06:30)
+      </label>
+      <input
+        id="targetInput"
+        type="datetime-local"
+        step="1"
+        class="w-full rounded-xl bg-slate-900 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
+      />
+
+      <div class="mt-4 grid grid-cols-1 gap-3">
+        <div>
+          <label for="titleInput" class="block text-xs text-slate-300 mb-1">
+            Celebration title (shown after unlock)
+          </label>
+          <input
+            id="titleInput"
+            type="text"
+            maxlength="80"
+            class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+          />
+        </div>
+        <div>
+          <label for="myTextInput" class="block text-xs text-slate-300 mb-1">
+            Burmese greeting (နှစ်သစ်ဆုမွန်ကောင်း)
+          </label>
+          <input
+            id="myTextInput"
+            type="text"
+            maxlength="120"
+            class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+          />
+        </div>
+        <div>
+          <label for="enTextInput" class="block text-xs text-slate-300 mb-1">
+            English subtext
+          </label>
+          <input
+            id="enTextInput"
+            type="text"
+            maxlength="180"
+            class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+          />
+        </div>
+        <div>
+          <label for="noteInput" class="block text-xs text-slate-300 mb-1">
+            Personal note (shown after unlock)
+          </label>
+          <input
+            id="noteInput"
+            type="text"
+            maxlength="180"
+            class="w-full rounded-xl bg-slate-900 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+          />
+        </div>
+      </div>
+
+      <div id="modalFeedback" class="mt-2.5 text-xs text-amber-300/90 min-h-[1rem]"></div>
+
+      <div class="mt-5 flex items-center justify-between gap-2">
+        <button
+          id="resetTargetBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+        >
+          Reset to 2027-01-01
+        </button>
+        <div class="flex gap-2">
+          <button
+            id="cancelModalBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white transition"
+          >
+            Cancel
+          </button>
+          <button
+            id="saveTargetBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 transition"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Default target: January 1, 2027 00:00:00 MMT (+06:30)
+      const DEFAULT_TARGET_ISO = '2027-01-01T00:00:00+06:30';
+      const STORAGE_KEY = 'hny_2027_target_iso';
+      const DEFAULT_TITLE = 'Happy New Year';
+      const DEFAULT_MY_TEXT = 'နှစ်သစ်မှာ ပျော်ရွှင်ချမ်းမြေ့ပါစေ';
+      const DEFAULT_EN_TEXT = 'Wishing you peace, health, and bright new beginnings in 2027.';
+      const DEFAULT_NOTE_TEXT = 'May every hour ahead bring quiet grace, courage, and warmth.';
+      const TITLE_KEY = 'hny_2027_title_text';
+      const MY_TEXT_KEY = 'hny_2027_my_text';
+      const EN_TEXT_KEY = 'hny_2027_en_text';
+      const NOTE_KEY = 'hny_2027_note_text';
+
+      // DOM elements
+      const daysVal = document.getElementById('daysVal');
+      const hoursVal = document.getElementById('hoursVal');
+      const minutesVal = document.getElementById('minutesVal');
+      const secondsVal = document.getElementById('secondsVal');
+      const midnightArc = document.getElementById('midnightArc');
+      const arcCaption = document.getElementById('arcCaption');
+
+      const countdownState = document.getElementById('countdownState');
+      const celebrationState = document.getElementById('celebrationState');
+      const celebrationTitle = document.getElementById('celebrationTitle');
+      const celebrationMyText = document.getElementById('celebrationMyText');
+      const celebrationEnText = document.getElementById('celebrationEnText');
+      const celebrationNoteText = document.getElementById('celebrationNoteText');
+      const lightBloom = document.getElementById('lightBloom');
+      const targetDisplay = document.getElementById('targetDisplay');
+
+      const audioToggleBtn = document.getElementById('audioToggleBtn');
+      const audioIcon = document.getElementById('audioIcon');
+      const audioLabel = document.getElementById('audioLabel');
+
+      const settingsBtn = document.getElementById('settingsBtn');
+      const settingsModal = document.getElementById('settingsModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const cancelModalBtn = document.getElementById('cancelModalBtn');
+      const saveTargetBtn = document.getElementById('saveTargetBtn');
+      const resetTargetBtn = document.getElementById('resetTargetBtn');
+      const targetInput = document.getElementById('targetInput');
+      const titleInput = document.getElementById('titleInput');
+      const myTextInput = document.getElementById('myTextInput');
+      const enTextInput = document.getElementById('enTextInput');
+      const noteInput = document.getElementById('noteInput');
+      const modalFeedback = document.getElementById('modalFeedback');
+
+      const ambientCanvas = document.getElementById('ambientCanvas');
+      const fireworksCanvas = document.getElementById('fireworksCanvas');
+      const ambientCtx = ambientCanvas.getContext('2d');
+      const fwCtx = fireworksCanvas.getContext('2d');
+
+      // Application state (strictly locked until targetTimestamp <= now)
+      let targetTimestamp = loadTargetTimestamp();
+      let greetingTitle = loadGreeting(TITLE_KEY, DEFAULT_TITLE);
+      let greetingMy = loadGreeting(MY_TEXT_KEY, DEFAULT_MY_TEXT);
+      let greetingEn = loadGreeting(EN_TEXT_KEY, DEFAULT_EN_TEXT);
+      let greetingNote = loadGreeting(NOTE_KEY, DEFAULT_NOTE_TEXT);
+      let actualUnlocked = false;
+      let bloomTriggered = false;
+      let audioEnabled = false; // Muted by default
+      let audioCtx = null;
+      let masterGain = null;
+      let noiseBuffer = null;
+      let chimePlayedForUnlock = false;
+      let melodyTimerId = null;
+      let activeBurstVoices = 0;
+      let lastBurstTime = 0;
+      const MAX_BURST_VOICES = 6;
+      const MIN_BURST_INTERVAL_MS = 110;
+
+      // Track last rendered digit strings for subtle tick animation
+      const lastDigits = { d: '', h: '', m: '', s: '' };
+
+      function pulseTick(el, key, nextStr) {
+        if (lastDigits[key] !== nextStr) {
+          lastDigits[key] = nextStr;
+          el.textContent = nextStr;
+          el.classList.remove('tile-tick');
+          void el.offsetWidth;
+          el.classList.add('tile-tick');
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Target Time & Greeting Helpers
+      // -----------------------------------------------------------------------
+      function loadGreeting(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val && val.trim() ? val.trim() : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function applyGreetings() {
+        celebrationTitle.textContent = greetingTitle;
+        celebrationMyText.textContent = greetingMy;
+        celebrationEnText.textContent = greetingEn;
+        celebrationNoteText.textContent = greetingNote;
+      }
+
+      function loadTargetTimestamp() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = Date.parse(saved);
+            if (!Number.isNaN(parsed)) return parsed;
+          }
+        } catch (err) {
+          // Ignore storage errors in restricted iframes
+        }
+        return Date.parse(DEFAULT_TARGET_ISO);
+      }
+
+      function saveTargetTimestamp(ms) {
+        try {
+          localStorage.setItem(STORAGE_KEY, new Date(ms).toISOString());
+        } catch (err) {
+          // Ignore storage errors
+        }
+      }
+
+      function formatTargetLabel(ms) {
+        try {
+          const fmt = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Yangon',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          });
+          return `Target: ${fmt.format(new Date(ms)).replace(',', '')} (MMT +06:30)`;
+        } catch (err) {
+          return `Target: ${new Date(ms).toISOString()}`;
+        }
+      }
+
+      function toDatetimeLocalValue(ms) {
+        const d = new Date(ms);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      // -----------------------------------------------------------------------
+      // Web Audio API Sound Engine (Muted by default, polyphony & rate limited)
+      // -----------------------------------------------------------------------
+      function ensureAudioEngine() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+
+          const compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-14, audioCtx.currentTime);
+          compressor.knee.setValueAtTime(18, audioCtx.currentTime);
+          compressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+          compressor.attack.setValueAtTime(0.005, audioCtx.currentTime);
+          compressor.release.setValueAtTime(0.22, audioCtx.currentTime);
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.75, audioCtx.currentTime);
+
+          compressor.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+
+          const length = audioCtx.sampleRate * 2.5;
+          noiseBuffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          let b0 = 0;
+          let b1 = 0;
+          for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.82 * b0 + white * 0.18;
+            b1 = 0.55 * b1 + white * 0.45;
+            data[i] = (b0 * 0.45 + b1 * 0.55) * 1.4;
+          }
+        }
+
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playConfirmChime() {
+        const ctx = ensureAudioEngine();
+        if (!ctx || !audioEnabled) return;
+        try {
+          const now = ctx.currentTime;
+          const freqs = [523.25, 783.99];
+          freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.45);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.5);
+          });
+        } catch (err) {}
+      }
+
+      function playNewYearChime(isRepeat = false) {
+        if (!audioEnabled || !actualUnlocked) return;
+        const ctx = ensureAudioEngine();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const notes = isRepeat
+            ? [523.25, 659.25, 783.99, 987.77, 1174.66]
+            : [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+
+          notes.forEach((freq, idx) => {
+            const t = now + idx * 0.16;
+            const peak = isRepeat ? 0.065 : 0.105;
+            const decay = isRepeat ? 1.8 : 2.6;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(peak, t + 0.035);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(t);
+            osc.stop(t + decay + 0.08);
+
+            const overtone = ctx.createOscillator();
+            const oGain = ctx.createGain();
+            overtone.type = 'triangle';
+            overtone.frequency.setValueAtTime(freq * 2, t);
+            oGain.gain.setValueAtTime(0.0001, t);
+            oGain.gain.exponentialRampToValueAtTime(peak * 0.24, t + 0.02);
+            oGain.gain.exponentialRampToValueAtTime(0.0001, t + decay * 0.55);
+            overtone.connect(oGain);
+            oGain.connect(masterGain);
+            overtone.start(t);
+            overtone.stop(t + decay * 0.6);
+          });
+        } catch (err) {}
+      }
+
+      function startMelodyLoop() {
+        stopMelodyLoop();
+        melodyTimerId = setInterval(() => {
+          if (audioEnabled && actualUnlocked) {
+            playNewYearChime(true);
+          }
+        }, 9500);
+      }
+
+      function stopMelodyLoop() {
+        if (melodyTimerId) {
+          clearInterval(melodyTimerId);
+          melodyTimerId = null;
+        }
+      }
+
+      function playFireworkLaunchSound() {
+        if (!audioEnabled || !actualUnlocked) return;
+        if (activeBurstVoices >= MAX_BURST_VOICES) return;
+        const ctx = ensureAudioEngine();
+        if (!ctx || !noiseBuffer) return;
+
+        try {
+          const now = ctx.currentTime;
+          const src = ctx.createBufferSource();
+          src.buffer = noiseBuffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.Q.setValueAtTime(3.2, now);
+          filter.frequency.setValueAtTime(320, now);
+          filter.frequency.exponentialRampToValueAtTime(2200, now + 0.36);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.055, now + 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+          activeBurstVoices++;
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(masterGain);
+
+          src.start(now, Math.random() * 1.4, 0.45);
+          src.onended = () => {
+            activeBurstVoices = Math.max(0, activeBurstVoices - 1);
+          };
+        } catch (err) {
+          activeBurstVoices = Math.max(0, activeBurstVoices - 1);
+        }
+      }
+
+      function playFireworkBurstSound(intensity = 1) {
+        if (!audioEnabled || !actualUnlocked) return;
+        const nowMs = performance.now();
+        if (nowMs - lastBurstTime < MIN_BURST_INTERVAL_MS) return;
+        if (activeBurstVoices >= MAX_BURST_VOICES) return;
+
+        const ctx = ensureAudioEngine();
+        if (!ctx || !noiseBuffer) return;
+
+        lastBurstTime = nowMs;
+        const clamped = Math.max(0.6, Math.min(1.3, intensity));
+
+        try {
+          const now = ctx.currentTime;
+
+          const boomOsc = ctx.createOscillator();
+          const boomGain = ctx.createGain();
+          boomOsc.type = 'sine';
+          boomOsc.frequency.setValueAtTime(125 * clamped, now);
+          boomOsc.frequency.exponentialRampToValueAtTime(34, now + 0.42);
+
+          boomGain.gain.setValueAtTime(0.0001, now);
+          boomGain.gain.exponentialRampToValueAtTime(0.24 * clamped, now + 0.015);
+          boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
+
+          boomOsc.connect(boomGain);
+          boomGain.connect(masterGain);
+          boomOsc.start(now);
+          boomOsc.stop(now + 0.55);
+
+          const burstSrc = ctx.createBufferSource();
+          burstSrc.buffer = noiseBuffer;
+          const burstFilter = ctx.createBiquadFilter();
+          burstFilter.type = 'lowpass';
+          burstFilter.frequency.setValueAtTime(2800, now);
+          burstFilter.frequency.exponentialRampToValueAtTime(420, now + 0.65);
+
+          const burstGain = ctx.createGain();
+          burstGain.gain.setValueAtTime(0.0001, now);
+          burstGain.gain.exponentialRampToValueAtTime(0.18 * clamped, now + 0.02);
+          burstGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+
+          activeBurstVoices++;
+          burstSrc.connect(burstFilter);
+          burstFilter.connect(burstGain);
+          burstGain.connect(masterGain);
+          burstSrc.start(now, Math.random() * 1.2, 0.75);
+          burstSrc.onended = () => {
+            activeBurstVoices = Math.max(0, activeBurstVoices - 1);
+          };
+
+          const crackleCount = 5 + Math.floor(Math.random() * 4);
+          for (let i = 0; i < crackleCount; i++) {
+            const delay = 0.14 + Math.random() * 0.48;
+            const cSrc = ctx.createBufferSource();
+            cSrc.buffer = noiseBuffer;
+            const hp = ctx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.setValueAtTime(3400 + Math.random() * 2400, now + delay);
+
+            const cGain = ctx.createGain();
+            cGain.gain.setValueAtTime(0.0001, now + delay);
+            cGain.gain.exponentialRampToValueAtTime(0.055 * clamped, now + delay + 0.008);
+            cGain.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.09);
+
+            cSrc.connect(hp);
+            hp.connect(cGain);
+            cGain.connect(masterGain);
+            cSrc.start(now + delay, Math.random() * 1.8, 0.11);
+          }
+        } catch (err) {
+          activeBurstVoices = Math.max(0, activeBurstVoices - 1);
+        }
+      }
+
+      audioToggleBtn.addEventListener('click', () => {
+        audioEnabled = !audioEnabled;
+        audioToggleBtn.setAttribute('aria-pressed', String(audioEnabled));
+        audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+        audioLabel.textContent = audioEnabled ? 'Sound On' : 'Muted';
+
+        if (audioEnabled) {
+          if (actualUnlocked) {
+            playNewYearChime(false);
+            chimePlayedForUnlock = true;
+            startMelodyLoop();
+          } else {
+            playConfirmChime();
+          }
+        } else {
+          stopMelodyLoop();
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // Lock / Unlock State Management (Strictly time-gated)
+      // -----------------------------------------------------------------------
+      function syncCelebrationUI() {
+        if (actualUnlocked) {
+          countdownState.classList.add('hidden');
+          celebrationState.classList.remove('hidden');
+          celebrationState.classList.add('flex');
+          fireworksCanvas.classList.remove('hidden');
+          fireworksCanvas.style.pointerEvents = 'auto';
+          startFireworks();
+
+          if (!bloomTriggered) {
+            bloomTriggered = true;
+            lightBloom.classList.remove('active');
+            void lightBloom.offsetWidth;
+            lightBloom.classList.add('active');
+          }
+
+          if (!chimePlayedForUnlock && audioEnabled) {
+            playNewYearChime(false);
+            chimePlayedForUnlock = true;
+            startMelodyLoop();
+          }
+        } else {
+          celebrationState.classList.add('hidden');
+          celebrationState.classList.remove('flex');
+          countdownState.classList.remove('hidden');
+          fireworksCanvas.classList.add('hidden');
+          fireworksCanvas.style.pointerEvents = 'none';
+          stopFireworks();
+          stopMelodyLoop();
+          chimePlayedForUnlock = false;
+          bloomTriggered = false;
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Countdown Loop & Midnight Proximity Arc
+      // -----------------------------------------------------------------------
+      const ARC_CIRCUMFERENCE = 2 * Math.PI * 14;
+
+      function updateMidnightArc(diffMs) {
+        const dayMs = 86400000;
+        const clampedRemaining = Math.max(0, Math.min(dayMs, diffMs));
+        const progress = diffMs <= 0 ? 1 : 1 - clampedRemaining / dayMs;
+        const offset = ARC_CIRCUMFERENCE * (1 - progress);
+        midnightArc.style.strokeDashoffset = String(offset);
+        arcCaption.textContent = `24h Cycle · ${Math.round(progress * 100)}%`;
+      }
+
+      function updateCountdown() {
+        const now = Date.now();
+        const diff = targetTimestamp - now;
+
+        if (diff <= 0) {
+          actualUnlocked = true;
+          pulseTick(daysVal, 'd', '00');
+          pulseTick(hoursVal, 'h', '00');
+          pulseTick(minutesVal, 'm', '00');
+          pulseTick(secondsVal, 's', '00');
+          updateMidnightArc(0);
+        } else {
+          actualUnlocked = false;
+          const totalSeconds = Math.floor(diff / 1000);
+          const days = Math.floor(totalSeconds / 86400);
+          const hours = Math.floor((totalSeconds % 86400) / 3600);
+          const minutes = Math.floor((totalSeconds % 3600) / 60);
+          const seconds = totalSeconds % 60;
+
+          pulseTick(daysVal, 'd', String(days).padStart(2, '0'));
+          pulseTick(hoursVal, 'h', String(hours).padStart(2, '0'));
+          pulseTick(minutesVal, 'm', String(minutes).padStart(2, '0'));
+          pulseTick(secondsVal, 's', String(seconds).padStart(2, '0'));
+          updateMidnightArc(diff);
+        }
+
+        syncCelebrationUI();
+      }
+
+      // -----------------------------------------------------------------------
+      // Settings Modal Logic
+      // -----------------------------------------------------------------------
+      function openModal() {
+        modalFeedback.textContent = '';
+        targetInput.value = toDatetimeLocalValue(targetTimestamp);
+        titleInput.value = greetingTitle;
+        myTextInput.value = greetingMy;
+        enTextInput.value = greetingEn;
+        noteInput.value = greetingNote;
+        settingsModal.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        settingsModal.classList.add('hidden');
+      }
+
+      settingsBtn.addEventListener('click', openModal);
+      closeModalBtn.addEventListener('click', closeModal);
+      cancelModalBtn.addEventListener('click', closeModal);
+
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) closeModal();
+      });
+
+      saveTargetBtn.addEventListener('click', () => {
+        const raw = targetInput.value;
+        if (!raw) {
+          modalFeedback.textContent = 'Please select a valid date and time.';
+          return;
+        }
+        const parsed = new Date(raw).getTime();
+        if (Number.isNaN(parsed)) {
+          modalFeedback.textContent = 'Invalid date/time.';
+          return;
+        }
+        targetTimestamp = parsed;
+        saveTargetTimestamp(targetTimestamp);
+        targetDisplay.textContent = formatTargetLabel(targetTimestamp);
+
+        greetingTitle = (titleInput.value || '').trim() || DEFAULT_TITLE;
+        greetingMy = (myTextInput.value || '').trim() || DEFAULT_MY_TEXT;
+        greetingEn = (enTextInput.value || '').trim() || DEFAULT_EN_TEXT;
+        greetingNote = (noteInput.value || '').trim() || DEFAULT_NOTE_TEXT;
+        try {
+          localStorage.setItem(TITLE_KEY, greetingTitle);
+          localStorage.setItem(MY_TEXT_KEY, greetingMy);
+          localStorage.setItem(EN_TEXT_KEY, greetingEn);
+          localStorage.setItem(NOTE_KEY, greetingNote);
+        } catch (err) {}
+        applyGreetings();
+
+        chimePlayedForUnlock = false;
+        updateCountdown();
+        closeModal();
+      });
+
+      resetTargetBtn.addEventListener('click', () => {
+        targetTimestamp = Date.parse(DEFAULT_TARGET_ISO);
+        greetingTitle = DEFAULT_TITLE;
+        greetingMy = DEFAULT_MY_TEXT;
+        greetingEn = DEFAULT_EN_TEXT;
+        greetingNote = DEFAULT_NOTE_TEXT;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(TITLE_KEY);
+          localStorage.removeItem(MY_TEXT_KEY);
+          localStorage.removeItem(EN_TEXT_KEY);
+          localStorage.removeItem(NOTE_KEY);
+        } catch (err) {}
+        targetInput.value = toDatetimeLocalValue(targetTimestamp);
+        titleInput.value = greetingTitle;
+        myTextInput.value = greetingMy;
+        enTextInput.value = greetingEn;
+        noteInput.value = greetingNote;
+        applyGreetings();
+        targetDisplay.textContent = formatTargetLabel(targetTimestamp);
+        modalFeedback.textContent = 'Reset to 2027-01-01 00:00:00 (MMT +06:30).';
+        chimePlayedForUnlock = false;
+        updateCountdown();
+      });
+
+      // -----------------------------------------------------------------------
+      // Ambient Stars, Constellation Lines & Bokeh Canvas
+      // -----------------------------------------------------------------------
+      const stars = [];
+      const bokehs = [];
+      const palette = ['#fef08a', '#f3c65f', '#fb7185', '#38bdf8', '#c084fc', '#fde68a'];
+
+      function initAmbientParticles() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const starCount = Math.min(155, Math.max(55, Math.floor((w * h) / 13000)));
+        stars.length = 0;
+        for (let i = 0; i < starCount; i++) {
+          stars.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 1.45 + 0.35,
+            alpha: Math.random() * 0.78 + 0.14,
+            speed: (Math.random() * 0.012 + 0.004) * (Math.random() < 0.5 ? -1 : 1)
+          });
+        }
+
+        const bokehColors = [
+          'rgba(243, 198, 95, 0.08)',
+          'rgba(56, 189, 248, 0.06)',
+          'rgba(167, 139, 250, 0.06)'
+        ];
+        bokehs.length = 0;
+        for (let i = 0; i < 6; i++) {
+          bokehs.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 120 + 75,
+            vx: (Math.random() - 0.5) * 0.16,
+            vy: (Math.random() - 0.5) * 0.12,
+            color: bokehColors[i % bokehColors.length]
+          });
+        }
+      }
+
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        ambientCanvas.width = Math.floor(w * dpr);
+        ambientCanvas.height = Math.floor(h * dpr);
+        ambientCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        fireworksCanvas.width = Math.floor(w * dpr);
+        fireworksCanvas.height = Math.floor(h * dpr);
+        fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        initAmbientParticles();
+      }
+
+      function spawnRocket(customX, customTargetY) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const startX = typeof customX === 'number' ? customX : w * (0.15 + Math.random() * 0.7);
+        const targetY = typeof customTargetY === 'number' ? customTargetY : h * (0.16 + Math.random() * 0.34);
+
+        rockets.push({
+          x: startX,
+          y: h + 10,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: -(Math.random() * 4.5 + 7.5),
+          targetY,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        });
+        playFireworkLaunchSound();
+      }
+
+      function burst(x, y, color) {
+        const count = 56 + Math.floor(Math.random() * 32);
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+          const speed = Math.random() * 4.5 + 1.2;
+          sparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: Math.random() * 0.015 + 0.011,
+            color: Math.random() < 0.28 ? '#fffbeb' : color
+          });
+        }
+        playFireworkBurstSound(0.85 + Math.random() * 0.35);
+      }
+
+      function renderAmbient() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ambientCtx.clearRect(0, 0, w, h);
+
+        for (const b of bokehs) {
+          b.x += b.vx;
+          b.y += b.vy;
+          if (b.x < -b.r) b.x = w + b.r;
+          if (b.x > w + b.r) b.x = -b.r;
+          if (b.y < -b.r) b.y = h + b.r;
+          if (b.y > h + b.r) b.y = -b.r;
+
+          const grad = ambientCtx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+          grad.addColorStop(0, b.color);
+          grad.addColorStop(1, 'transparent');
+          ambientCtx.fillStyle = grad;
+          ambientCtx.beginPath();
+          ambientCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ambientCtx.fill();
+        }
+
+        // Fine constellation threads between nearby bright stars
+        const anchorStars = stars.slice(0, 32);
+        ambientCtx.lineWidth = 0.6;
+        for (let i = 0; i < anchorStars.length; i++) {
+          for (let j = i + 1; j < anchorStars.length; j++) {
+            const dx = anchorStars[i].x - anchorStars[j].x;
+            const dy = anchorStars[i].y - anchorStars[j].y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 130) {
+              ambientCtx.strokeStyle = `rgba(243, 198, 95, ${(1 - dist / 130) * 0.11})`;
+              ambientCtx.beginPath();
+              ambientCtx.moveTo(anchorStars[i].x, anchorStars[i].y);
+              ambientCtx.lineTo(anchorStars[j].x, anchorStars[j].y);
+              ambientCtx.stroke();
+            }
+          }
+        }
+
+        for (const s of stars) {
+          s.alpha += s.speed;
+          if (s.alpha > 0.92 || s.alpha < 0.12) s.speed *= -1;
+          ambientCtx.fillStyle = `rgba(255, 249, 229, ${Math.max(0.05, Math.min(0.95, s.alpha))})`;
+          ambientCtx.beginPath();
+          ambientCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ambientCtx.fill();
+        }
+
+        requestAnimationFrame(renderAmbient);
+      }
+
+      // -----------------------------------------------------------------------
+      // Fireworks Canvas (Only active once unlocked)
+      // -----------------------------------------------------------------------
+      let fwRafId = null;
+      let rockets = [];
+      let sparks = [];
+      let lastLaunch = 0;
+
+      function stepFireworks(ts) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        fwCtx.globalCompositeOperation = 'destination-out';
+        fwCtx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+        fwCtx.fillRect(0, 0, w, h);
+        fwCtx.globalCompositeOperation = 'lighter';
+
+        if (ts - lastLaunch > 680 + Math.random() * 520) {
+          spawnRocket();
+          lastLaunch = ts;
+        }
+
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy += 0.085;
+
+          fwCtx.fillStyle = r.color;
+          fwCtx.beginPath();
+          fwCtx.arc(r.x, r.y, 2.3, 0, Math.PI * 2);
+          fwCtx.fill();
+
+          if (r.y <= r.targetY || r.vy >= 0) {
+            burst(r.x, r.y, r.color);
+            rockets.splice(i, 1);
+          }
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.055;
+          p.vx *= 0.985;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+
+          fwCtx.globalAlpha = Math.max(0, p.alpha);
+          fwCtx.fillStyle = p.color;
+          fwCtx.beginPath();
+          fwCtx.arc(p.x, p.y, 2.1, 0, Math.PI * 2);
+          fwCtx.fill();
+        }
+        fwCtx.globalAlpha = 1;
+
+        fwRafId = requestAnimationFrame(stepFireworks);
+      }
+
+      function startFireworks() {
+        if (fwRafId) return;
+        lastLaunch = 0;
+        spawnRocket();
+        fwRafId = requestAnimationFrame(stepFireworks);
+      }
+
+      function stopFireworks() {
+        if (fwRafId) {
+          cancelAnimationFrame(fwRafId);
+          fwRafId = null;
+        }
+        rockets = [];
+        sparks = [];
+        fwCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      }
+
+      // -----------------------------------------------------------------------
+      // Initialization
+      // -----------------------------------------------------------------------
+      fireworksCanvas.addEventListener('click', (e) => {
+        if (!actualUnlocked) return;
+        const rect = fireworksCanvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+        spawnRocket(clickX, Math.max(rect.height * 0.12, Math.min(rect.height * 0.65, clickY)));
+      });
+
+      window.addEventListener('resize', resizeCanvases);
+      resizeCanvases();
+      applyGreetings();
+      targetDisplay.textContent = formatTargetLabel(targetTimestamp);
+      updateCountdown();
+      setInterval(updateCountdown, 250);
+      requestAnimationFrame(renderAmbient);
+    })();
+  </script>
+</body>
+</html>
